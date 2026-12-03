@@ -1,119 +1,145 @@
-import { useEffect, useState } from "react";
 import "./SavedRecipes.css";
+import recipes from "../data/recipes";
 import BottomNavigation from "./BottomNavigation";
 
 const DEFAULT_DISH_IMAGE = "/images/dishes/default-dish.jpg";
 
-function SavedRecipeCard({ recipe, onSelectRecipe }) {
-  const [imgSrc, setImgSrc] = useState(
-    recipe?.image || recipe?.imageUrl || DEFAULT_DISH_IMAGE
-  );
+function slugifyDishName(name = "") {
+  return String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
-  useEffect(() => {
-    let cancelled = false;
-    const initialSrc =
-      recipe?.image || recipe?.imageUrl || DEFAULT_DISH_IMAGE;
-    setImgSrc(initialSrc);
+function getSavedRecipeImage(recipe) {
+  if (recipe?.image) return recipe.image;
+  if (recipe?.imageUrl) return recipe.imageUrl;
 
-    if (!recipe?.image && !recipe?.imageUrl && recipe?.name) {
-      fetch(
-        `http://localhost:5001/api/dish-image?q=${encodeURIComponent(recipe.name)}`
-      )
-        .then((res) => res.json())
-        .then((data) => {
-          if (!cancelled && data?.imageUrl) {
-            setImgSrc(data.imageUrl);
-          }
-        })
-        .catch(() => {});
-    }
+  if (recipe?.id) {
+    const matchedById = recipes.find((r) => r.id === recipe.id);
+    if (matchedById?.image) return matchedById.image;
+  }
 
-    return () => {
-      cancelled = true;
-    };
-  }, [recipe]);
+  const lowerName = String(recipe?.name || "").trim().toLowerCase();
+  if (lowerName) {
+    const matchedByName = recipes.find(
+      (r) =>
+        r.name.toLowerCase() === lowerName ||
+        r.name.toLowerCase().includes(lowerName) ||
+        lowerName.includes(r.name.toLowerCase())
+    );
+    if (matchedByName?.image) return matchedByName.image;
 
-  return (
-    <div
-      className="saved-recipe-card"
-      onClick={() => onSelectRecipe(recipe)}
-    >
-      <div className="saved-recipe-image-wrap">
-        <img
-          src={imgSrc}
-          alt={recipe?.name || "Saved recipe"}
-          className="saved-recipe-image"
-          onError={() => {
-            if (imgSrc !== DEFAULT_DISH_IMAGE) {
-              setImgSrc(DEFAULT_DISH_IMAGE);
-            }
-          }}
-        />
-      </div>
+    const slug = slugifyDishName(lowerName);
+    if (slug) return `/images/dishes/${slug}.jpg`;
+  }
 
-      <div className="saved-recipe-info">
-        <h2
-          className="saved-recipe-title"
-          style={{
-            color: "#17251f",
-            fontFamily: "inherit",
-          }}
-        >
-          {recipe?.name}
-        </h2>
-
-        <p className="saved-recipe-time">
-          {recipe?.minutes} mins
-        </p>
-
-        <div className="saved-recipe-benefits">
-          {(recipe?.benefits || []).slice(0, 2).map((benefit) => (
-            <span
-              className="saved-benefit-tag"
-              key={benefit}
-            >
-              {benefit}
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <span className="saved-arrow">
-        →
-      </span>
-    </div>
-  );
+  return DEFAULT_DISH_IMAGE;
 }
 
 function SavedRecipes({
-  savedRecipes,
+  savedRecipes = [],
   onSelectRecipe,
   onNavigate,
 }) {
   return (
     <div className="saved-recipes-page">
-      <div className="saved-recipes-header">
-        <h1>Saved Recipes</h1>
-        <p>Your favorite recipes in one place.</p>
+      <div className="saved-header">
+        <div>
+          <p className="saved-eyebrow">YOUR COLLECTION</p>
+          <h1>Saved Recipes</h1>
+        </div>
+        <span className="saved-count-badge">
+          {savedRecipes.length} {savedRecipes.length === 1 ? "dish" : "dishes"}
+        </span>
       </div>
 
       {savedRecipes.length === 0 ? (
-        <div className="empty-saved-recipes">
-          <div className="empty-heart">♡</div>
+        <div className="saved-empty-state">
+          <img
+            src="/images/kubi.png"
+            alt="Kubi"
+            className="saved-empty-kubi"
+          />
           <h2>No saved recipes yet</h2>
           <p>
-            Tap the heart on a recipe to save it here.
+            Tap the heart icon on any dish card or recipe details screen to save
+            your favorite meals for quick cooking later.
           </p>
+          <button
+            type="button"
+            className="saved-browse-button"
+            onClick={() => onNavigate?.("home")}
+          >
+            Explore Recipes →
+          </button>
         </div>
       ) : (
-        <div className="saved-recipes-list">
-          {savedRecipes.map((recipe) => (
-            <SavedRecipeCard
-              key={recipe.id}
-              recipe={recipe}
-              onSelectRecipe={onSelectRecipe}
-            />
-          ))}
+        <div className="saved-recipes-grid">
+          {savedRecipes.map((recipe) => {
+            const resolvedImage = getSavedRecipeImage(recipe);
+
+            return (
+              <article
+                key={recipe.id}
+                className="saved-recipe-card"
+                onClick={() =>
+                  onSelectRecipe?.({
+                    ...recipe,
+                    image: resolvedImage,
+                  })
+                }
+              >
+                <div className="saved-card-image-wrap">
+                  <img
+                    src={resolvedImage}
+                    alt={recipe.name}
+                    className="saved-card-image"
+                    onError={(e) => {
+                      const fallbackUrl = `${window.location.origin}${DEFAULT_DISH_IMAGE}`;
+                      if (e.currentTarget.src !== fallbackUrl) {
+                        e.currentTarget.src = DEFAULT_DISH_IMAGE;
+                      }
+                    }}
+                  />
+                </div>
+
+                <div className="saved-card-body">
+                  <div className="saved-card-top">
+                    <h3>{recipe.name}</h3>
+                    {recipe.minutes && (
+                      <span className="saved-card-time">
+                        {recipe.minutes} mins
+                      </span>
+                    )}
+                  </div>
+
+                  {Array.isArray(recipe.benefits) && recipe.benefits.length > 0 && (
+                    <div className="saved-card-benefits">
+                      {recipe.benefits.slice(0, 2).map((benefit) => (
+                        <span className="saved-benefit-chip" key={benefit}>
+                          {benefit}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {Array.isArray(recipe.ingredients) &&
+                    recipe.ingredients.length > 0 && (
+                      <p className="saved-card-ingredients">
+                        <strong>Ingredients:</strong>{" "}
+                        {recipe.ingredients.slice(0, 5).join(", ")}
+                      </p>
+                    )}
+
+                  <span className="saved-card-link">
+                    Open Recipe →
+                  </span>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
 

@@ -737,19 +737,70 @@
 
 @media (max-width: 600px) {
   .meal-plan-page {
-    padding: 22px 16px 120px;
+    padding: 18px 14px 115px;
+    overflow-x: hidden;
   }
 
-  .mp-profile-grid {
-    grid-template-columns: 1fr;
+  /* Stack or tighten top bar so title & buttons don't collide */
+  .mp-top-bar {
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
-  .mp-macro-grid {
-    grid-template-columns: repeat(2, 1fr);
+  .mp-title-block {
+    order: 3;
+    flex-basis: 100%;
+    text-align: left;
+  }
+
+  .mp-title-block h1 {
+    font-size: 22px;
+  }
+
+  .mp-back-btn,
+  .mp-edit-profile-btn {
+    padding: 9px 14px;
+    font-size: 12.5px;
+    min-height: 40px;
+  }
+
+  /* Full-width generate button on mobile */
+  .mp-generate-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Easier touch targets on 7-day tabs */
+  .mp-day-pill {
+    flex: 0 0 74px;
+    padding: 10px 8px;
+  }
+
+  /* Stack meal card image cleanly above/below text or keep compact without squeezing title */
+  .mp-meal-card {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .mp-meal-card-top h4 {
+    font-size: 18px;
   }
 
   .mp-meal-thumb-wrap {
-    width: 88px;
-    height: 88px;
+    width: 100%;
+    height: 165px;
+    border-radius: 16px;
+  }
+
+  /* Stack modal action buttons so neither label gets clipped */
+  .mp-modal-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .mp-modal-actions {
+    flex-direction: column;
   }
 }

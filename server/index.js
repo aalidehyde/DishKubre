@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
+import enrichedRecipes from "../src/data/recipes.js";
 
 dotenv.config();
 
@@ -221,690 +222,125 @@ async function callGroqJson(systemPrompt, userPrompt, maxTokens = 8192) {
   return extractJsonObject(groqData.choices?.[0]?.message?.content);
 }
 
-// ==================== VERIFIED FILIPINO RECIPE BANK ====================
-const VERIFIED_DISHES = [
-  {
-    id: "arroz-caldo",
-    name: "Arroz Caldo",
-    mealTypes: ["Breakfast", "Lunch", "Dinner"],
-    minutes: 35,
-    calories: 360,
-    estimatedCostPhp: 50,
-    macros: { protein_g: 18, carbs_g: 52, fat_g: 8, sodium_mg: 380 },
-    tags: ["iron", "protein", "budget", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: [],
-    benefits: ["Warm, easily digestible energy", "Good source of lean protein"],
-    image: "/images/dishes/arroz-caldo.jpeg",
-    ingredients: [
-      "1 cup glutinous rice or regular white rice, washed",
-      "200 g chicken breast or thigh, cut into bite-sized pieces",
-      "1 thumb-sized ginger, peeled and julienned",
-      "3 cloves garlic, minced",
-      "1 medium onion, chopped",
-      "5 cups water or low-sodium chicken broth",
-      "1 tbsp cooking oil",
-      "1 tbsp fish sauce (patis) or salt to taste",
-      "2 hard-boiled eggs, halved",
-      "2 stalks spring onions, chopped",
-    ],
-    instructions: [
-      "Heat cooking oil in a pot over medium heat. Sauté garlic, onion, and ginger for 2 minutes until fragrant.",
-      "Add the chicken pieces and cook for 4 to 5 minutes until lightly browned.",
-      "Stir in the washed rice and sauté for 1 minute to coat with the aromatics.",
-      "Pour in the water or broth, bring to a boil, then lower heat to a simmer.",
-      "Simmer uncovered for 20 to 25 minutes, stirring occasionally so the rice does not stick, until thick and tender.",
-      "Season with fish sauce or salt to taste, then serve hot topped with halved boiled eggs and spring onions.",
-    ],
-  },
-  {
-    id: "champorado",
-    name: "Champorado",
-    mealTypes: ["Breakfast"],
-    minutes: 25,
-    calories: 340,
-    estimatedCostPhp: 35,
-    macros: { protein_g: 7, carbs_g: 62, fat_g: 6, sodium_mg: 95 },
-    tags: ["iron", "budget", "low-sodium", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: ["milk"],
-    avoidFor: ["diabetes"],
-    benefits: ["Quick morning energy", "Naturally low in sodium"],
-    image: "/images/dishes/champorado.jpeg",
-    ingredients: [
-      "1 cup glutinous rice (malagkit), washed",
-      "4 cups water",
-      "3 tbsp unsweetened cocoa powder or 2 tablea tablets",
-      "2 tbsp brown sugar (adjust to taste)",
-      "2 tbsp evaporated milk (optional, for drizzle)",
-    ],
-    instructions: [
-      "Combine glutinous rice and water in a pot and bring to a boil over medium heat.",
-      "Lower heat and simmer for 15 to 18 minutes, stirring occasionally until the rice is soft and thick.",
-      "Dissolve the cocoa powder or tablea in a little warm water, then stir into the pot.",
-      "Add brown sugar and simmer for another 3 minutes until well blended.",
-      "Serve warm in bowls with a light drizzle of evaporated milk.",
-    ],
-  },
-  {
-    id: "tortang-talong",
-    name: "Tortang Talong",
-    mealTypes: ["Breakfast", "Lunch", "Dinner"],
-    minutes: 20,
-    calories: 290,
-    estimatedCostPhp: 40,
-    macros: { protein_g: 14, carbs_g: 18, fat_g: 18, sodium_mg: 260 },
-    tags: ["protein", "iron", "folic acid", "budget", "low-sodium", "no-shrimp", "no-peanut"],
-    allergens: ["egg"],
-    avoidFor: [],
-    benefits: ["High-quality egg protein", "Good source of dietary fiber"],
-    image: "/images/dishes/tortang-talong.jpg",
-    ingredients: [
-      "2 medium Asian eggplants (talong)",
-      "2 large eggs, beaten",
-      "1/4 tsp salt",
-      "1/4 tsp ground black pepper",
-      "2 tbsp cooking oil",
-    ],
-    instructions: [
-      "Grill or broil the eggplants over open flame or in a pan for 8 to 10 minutes until the skin is charred and the flesh is soft.",
-      "Let cool slightly, peel off the charred skin while keeping the stems intact, and flatten the flesh gently with a fork.",
-      "Season the beaten eggs with salt and black pepper in a shallow bowl, then dip each flattened eggplant to coat.",
-      "Heat cooking oil in a skillet over medium heat and pan-fry each eggplant for 2 to 3 minutes per side until golden brown.",
-      "Drain on paper towels and serve warm with steamed rice.",
-    ],
-  },
-  {
-    id: "tapsilog",
-    name: "Tapsilog (Beef Tapa with Egg & Garlic Rice)",
-    mealTypes: ["Breakfast", "Lunch"],
-    minutes: 25,
-    calories: 480,
-    estimatedCostPhp: 75,
-    macros: { protein_g: 26, carbs_g: 52, fat_g: 18, sodium_mg: 520 },
-    tags: ["protein", "iron", "vitamin b12", "no-shrimp", "no-peanut"],
-    allergens: ["egg", "soy"],
-    avoidFor: ["hypertension", "high blood"],
-    benefits: ["Rich in iron and vitamin B12", "High protein for sustained energy"],
-    image: "/images/dishes/default-silog.jpeg",
-    ingredients: [
-      "200 g thinly sliced beef sirloin (tapa)",
-      "1 tbsp low-sodium soy sauce",
-      "1 tbsp calamansi juice or vinegar",
-      "3 cloves garlic, minced (divided)",
-      "1/4 tsp ground black pepper",
-      "1 egg",
-      "1 cup cooked rice",
-      "1 tbsp cooking oil",
-    ],
-    instructions: [
-      "Marinate the sliced beef in soy sauce, calamansi juice, half of the minced garlic, and black pepper for at least 15 minutes.",
-      "Heat 1/2 tbsp oil in a pan over medium heat, fry the egg sunny-side up, and set aside.",
-      "In the same pan, sauté the remaining garlic until golden, add cooked rice, and toss for 2 minutes to make sinangag.",
-      "Add the remaining oil and pan-fry the marinated beef tapa for 3 to 4 minutes until browned and tender.",
-      "Serve the beef tapa alongside garlic rice and fried egg.",
-    ],
-  },
-  {
-    id: "ginisang-monggo",
-    name: "Ginisang Munggo",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 40,
-    calories: 380,
-    estimatedCostPhp: 45,
-    macros: { protein_g: 19, carbs_g: 54, fat_g: 9, sodium_mg: 340 },
-    tags: ["protein", "iron", "folic acid", "fiber", "budget", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: [],
-    benefits: ["High in plant protein and fiber", "Rich in iron and folate"],
-    image: "/images/dishes/ginisang-monggo.jpg",
-    ingredients: [
-      "1 cup dried mung beans (monggo), rinsed",
-      "4 cups water",
-      "100 g ground pork or chicken (optional)",
-      "2 cloves garlic, minced",
-      "1 small onion, chopped",
-      "1 medium tomato, diced",
-      "1 cup malunggay leaves or spinach",
-      "1 tbsp cooking oil",
-      "1 tbsp fish sauce (patis) or salt to taste",
-    ],
-    instructions: [
-      "Boil the mung beans in 4 cups of water for 25 to 30 minutes until soft and split open. Set aside with the cooking liquid.",
-      "In a separate pot, heat cooking oil over medium heat and sauté garlic, onion, and tomato for 3 minutes until softened.",
-      "Add the ground meat (if using) and cook for 4 minutes until lightly browned.",
-      "Pour in the boiled mung beans along with their broth and simmer for 5 minutes.",
-      "Season with fish sauce or salt, stir in the malunggay leaves, and cook for 1 minute before serving.",
-    ],
-  },
-  {
-    id: "tinolang-manok",
-    name: "Tinolang Manok",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 35,
-    calories: 390,
-    estimatedCostPhp: 65,
-    macros: { protein_g: 28, carbs_g: 22, fat_g: 18, sodium_mg: 390 },
-    tags: ["protein", "iron", "vitamin d", "budget", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: [],
-    benefits: ["Lean chicken protein", "Nutrient-dense greens from malunggay"],
-    image: "/images/dishes/tinolang-manok.jpg",
-    ingredients: [
-      "300 g chicken pieces (bone-in or thigh)",
-      "1 thumb-sized ginger, sliced into strips",
-      "3 cloves garlic, crushed",
-      "1 medium onion, sliced",
-      "1 medium chayote (sayote), peeled and wedged",
-      "1 cup malunggay leaves",
-      "4 cups water",
-      "1 tbsp cooking oil",
-      "1 tbsp fish sauce (patis) or salt to taste",
-    ],
-    instructions: [
-      "Heat oil in a pot over medium heat. Sauté ginger, garlic, and onion for 2 minutes until aromatic.",
-      "Add the chicken pieces and sauté for 5 minutes until the outer color changes.",
-      "Pour in water, bring to a boil, skim off any scum, then simmer covered for 15 minutes until chicken is tender.",
-      "Add the chayote wedges and simmer for 5 to 7 minutes until fork-tender.",
-      "Season with fish sauce or salt, add the malunggay leaves, simmer for 1 minute, and serve hot.",
-    ],
-  },
-  {
-    id: "ginisang-ampalaya",
-    name: "Ginisang Ampalaya with Egg",
-    mealTypes: ["Breakfast", "Lunch", "Dinner"],
-    minutes: 20,
-    calories: 260,
-    estimatedCostPhp: 45,
-    macros: { protein_g: 13, carbs_g: 16, fat_g: 15, sodium_mg: 290 },
-    tags: ["iron", "folic acid", "protein", "budget", "diabetes-friendly", "low-sodium", "no-shrimp", "no-peanut"],
-    allergens: ["egg"],
-    avoidFor: [],
-    benefits: ["Low-glycemic vegetable dish", "Provides iron and egg protein"],
-    image: "/images/dishes/ginisang-ampalaya.jpg",
-    ingredients: [
-      "1 medium bitter gourd (ampalaya), halved, seeded, and thinly sliced",
-      "2 large eggs, beaten",
-      "2 cloves garlic, minced",
-      "1 small onion, sliced",
-      "1 medium tomato, diced",
-      "1 tbsp cooking oil",
-      "1/2 tsp salt (plus 1 tsp for rubbing ampalaya)",
-      "1/4 tsp ground black pepper",
-    ],
-    instructions: [
-      "Rub the sliced ampalaya with 1 tsp salt, let sit for 5 minutes, then rinse well and squeeze out excess liquid to reduce bitterness.",
-      "Heat cooking oil in a skillet over medium heat and sauté garlic, onion, and tomato for 2 to 3 minutes.",
-      "Add the ampalaya slices and stir-fry for 3 to 4 minutes until crisp-tender.",
-      "Season with 1/2 tsp salt and black pepper, then pour the beaten eggs evenly over the vegetables.",
-      "Let the eggs set slightly for 30 seconds, toss gently until cooked through, and serve warm.",
-    ],
-  },
-  {
-    id: "ginataang-kalabasa-sitaw",
-    name: "Ginataang Kalabasa at Sitaw",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 30,
-    calories: 370,
-    estimatedCostPhp: 55,
-    macros: { protein_g: 14, carbs_g: 34, fat_g: 20, sodium_mg: 320 },
-    tags: ["iron", "folic acid", "fiber", "budget", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: ["cholesterol", "heart"],
-    benefits: ["Rich in vitamin A and fiber", "Hearty vegetable stew"],
-    image: "/images/dishes/ginataang-kalabasa.jpg",
-    ingredients: [
-      "2 cups squash (kalabasa), peeled and cubed",
-      "1 cup string beans (sitaw), cut into 2-inch lengths",
-      "100 g ground pork or chicken",
-      "1 cup coconut milk (gata)",
-      "1/2 cup water",
-      "2 cloves garlic, minced",
-      "1 small onion, chopped",
-      "1 tbsp cooking oil",
-      "1 tbsp fish sauce (patis) or salt to taste",
-    ],
-    instructions: [
-      "Heat oil in a pan over medium heat and sauté garlic and onion for 2 minutes.",
-      "Add the ground meat and cook for 4 minutes until browned.",
-      "Pour in the water and coconut milk, bring to a gentle simmer, then add the cubed squash.",
-      "Simmer uncovered for 8 to 10 minutes until the squash is nearly tender.",
-      "Add the string beans and simmer for another 4 minutes until tender-crisp. Season with fish sauce or salt and serve.",
-    ],
-  },
-  {
-    id: "chicken-adobo",
-    name: "Chicken Adobo",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 35,
-    calories: 440,
-    estimatedCostPhp: 70,
-    macros: { protein_g: 30, carbs_g: 12, fat_g: 28, sodium_mg: 580 },
-    tags: ["protein", "iron", "vitamin b12", "no-shrimp", "no-peanut"],
-    allergens: ["soy"],
-    avoidFor: ["hypertension", "high blood"],
-    benefits: ["High protein meal", "Simple pantry ingredients"],
-    image: "/images/dishes/adobo.jpg",
-    ingredients: [
-      "350 g chicken thighs or drumsticks",
-      "3 tbsp low-sodium soy sauce",
-      "2 tbsp cane vinegar",
-      "4 cloves garlic, crushed",
-      "1/2 tsp whole black peppercorns",
-      "2 dried bay leaves",
-      "1/2 cup water",
-      "1 tbsp cooking oil",
-    ],
-    instructions: [
-      "Combine chicken, soy sauce, crushed garlic, peppercorns, and bay leaves in a bowl and marinate for 15 minutes.",
-      "Heat oil in a pan over medium heat and sear the chicken pieces for 3 minutes per side.",
-      "Pour in the remaining marinade and water, bring to a boil, then lower heat and simmer covered for 15 minutes.",
-      "Add the vinegar without stirring for 2 minutes, then uncover and simmer for 5 minutes until the sauce reduces.",
-      "Serve hot with steamed rice.",
-    ],
-  },
-  {
-    id: "sinigang-na-baboy",
-    name: "Sinigang na Baboy",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 45,
-    calories: 430,
-    estimatedCostPhp: 80,
-    macros: { protein_g: 25, carbs_g: 24, fat_g: 24, sodium_mg: 540 },
-    tags: ["protein", "iron", "folic acid", "vitamin b12", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: ["hypertension", "high blood"],
-    benefits: ["Rich in vitamins from mixed vegetables", "Good source of protein and iron"],
-    image: "/images/dishes/sinigang.jpeg",
-    ingredients: [
-      "300 g lean pork cubes",
-      "4 cups water",
-      "1 medium tomato, quartered",
-      "1 medium onion, quartered",
-      "1 packet tamarind soup base (sinigang mix)",
-      "1 cup kangkong (water spinach) leaves",
-      "6 pieces okra",
-      "1 small eggplant, sliced",
-      "1 tbsp fish sauce (patis) to taste",
-    ],
-    instructions: [
-      "In a pot, combine pork, water, tomato, and onion. Bring to a boil, skim off scum, and simmer covered for 25 to 30 minutes until pork is tender.",
-      "Stir in the tamarind soup base and fish sauce.",
-      "Add the eggplant and okra and simmer for 4 minutes.",
-      "Add the kangkong leaves, turn off the heat, cover for 1 minute to wilt, and serve hot.",
-    ],
-  },
-  {
-    id: "chop-suey",
-    name: "Chop Suey",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 25,
-    calories: 320,
-    estimatedCostPhp: 60,
-    macros: { protein_g: 18, carbs_g: 28, fat_g: 14, sodium_mg: 420 },
-    tags: ["protein", "iron", "folic acid", "fiber", "budget", "no-shrimp", "no-peanut"],
-    allergens: ["soy"],
-    avoidFor: [],
-    benefits: ["High fiber and micronutrients", "Balanced lean protein and vegetables"],
-    image: "/images/dishes/chop-suey.jpg",
-    ingredients: [
-      "150 g chicken breast, thinly sliced",
-      "1 cup cabbage, chopped",
-      "1 medium carrot, sliced diagonally",
-      "1/2 cup green beans (sitaw), cut into 2-inch pieces",
-      "1/2 chayote (sayote), sliced",
-      "3 cloves garlic, minced",
-      "1 small onion, sliced",
-      "3/4 cup water or broth",
-      "1 tbsp low-sodium soy sauce",
-      "1 tsp cornstarch dissolved in 2 tbsp water",
-      "1 tbsp cooking oil",
-    ],
-    instructions: [
-      "Heat cooking oil in a wok or large pan over medium-high heat. Sauté garlic and onion for 1 minute.",
-      "Add the sliced chicken and stir-fry for 3 to 4 minutes until cooked through.",
-      "Add carrots, green beans, and chayote; stir-fry for 3 minutes.",
-      "Pour in water and soy sauce, bring to a simmer, then add cabbage and cook for 2 minutes.",
-      "Stir in the cornstarch slurry and toss for 1 minute until the sauce lightly glazes the vegetables.",
-    ],
-  },
-  {
-    id: "pork-picadillo",
-    name: "Pork Picadillo (Giniling with Potatoes & Carrots)",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 30,
-    calories: 420,
-    estimatedCostPhp: 60,
-    macros: { protein_g: 23, carbs_g: 36, fat_g: 19, sodium_mg: 380 },
-    tags: ["protein", "iron", "vitamin b12", "budget", "no-shrimp", "no-peanut"],
-    allergens: ["soy"],
-    avoidFor: [],
-    benefits: ["Budget-friendly ground meat protein", "Good source of iron and potassium"],
-    image: "/images/dishes/default-picadillo.jpg",
-    ingredients: [
-      "250 g ground pork or lean ground beef",
-      "1 medium potato, diced",
-      "1 medium carrot, diced",
-      "1 medium tomato, diced",
-      "3 cloves garlic, minced",
-      "1 small onion, chopped",
-      "1/2 cup water",
-      "1 tbsp low-sodium soy sauce",
-      "1 tbsp cooking oil",
-      "1/4 tsp ground black pepper",
-    ],
-    instructions: [
-      "Heat oil in a pan over medium heat and sauté garlic, onion, and tomato for 2 minutes until softened.",
-      "Add the ground meat, breaking it apart with a spatula, and cook for 5 minutes until browned.",
-      "Stir in soy sauce, black pepper, and water, then bring to a simmer.",
-      "Add the diced potatoes and carrots, cover, and simmer for 10 to 12 minutes until vegetables are tender and sauce reduces.",
-      "Serve warm with steamed rice.",
-    ],
-  },
-  {
-    id: "paksiw-na-bangus",
-    name: "Paksiw na Bangus",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 25,
-    calories: 370,
-    estimatedCostPhp: 65,
-    macros: { protein_g: 26, carbs_g: 14, fat_g: 22, sodium_mg: 360 },
-    tags: ["protein", "vitamin d", "calcium", "vitamin b12", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: ["fish"],
-    avoidFor: [],
-    benefits: ["Rich in vitamin D and omega-3s", "Good source of calcium and protein"],
-    image: "/images/dishes/default-fish.jpg",
-    ingredients: [
-      "2 slices milkfish (bangus), cleaned",
-      "1/3 cup cane vinegar",
-      "1/2 cup water",
-      "1 thumb-sized ginger, crushed",
-      "3 cloves garlic, crushed",
-      "1 small onion, sliced",
-      "1 small eggplant, sliced",
-      "1/2 tsp whole black peppercorns",
-      "1/2 tsp salt",
-    ],
-    instructions: [
-      "Arrange the ginger, garlic, onion, and eggplant slices at the bottom of a wide pan, then place the bangus slices on top.",
-      "Pour in the vinegar and water, and season with salt and peppercorns.",
-      "Bring to a boil over medium heat without stirring, then lower heat and simmer covered for 12 to 15 minutes until fish and eggplant are cooked.",
-      "Serve warm with steamed rice.",
-    ],
-  },
-  {
-    id: "sarciadong-isda",
-    name: "Sarciadong Isda (Fish in Tomato-Egg Sauce)",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 30,
-    calories: 400,
-    estimatedCostPhp: 65,
-    macros: { protein_g: 27, carbs_g: 18, fat_g: 24, sodium_mg: 370 },
-    tags: ["protein", "vitamin d", "calcium", "vitamin b12", "no-shrimp", "no-peanut"],
-    allergens: ["fish", "egg"],
-    avoidFor: [],
-    benefits: ["High protein and vitamin D", "Lycopene-rich tomato sauce"],
-    image: "/images/dishes/default-fish.jpg",
-    ingredients: [
-      "2 pan-fried fish fillets or bangus slices",
-      "2 large eggs, beaten",
-      "3 medium tomatoes, diced",
-      "3 cloves garlic, minced",
-      "1 medium onion, sliced",
-      "1/2 cup water",
-      "1 tbsp cooking oil",
-      "1/2 tsp salt and 1/4 tsp pepper",
-    ],
-    instructions: [
-      "Heat oil in a pan over medium heat and sauté garlic, onion, and diced tomatoes for 4 minutes until tomatoes soften into a sauce.",
-      "Pour in water, season with salt and pepper, and bring to a simmer.",
-      "Gently place the pan-fried fish into the tomato sauce and simmer for 2 minutes.",
-      "Pour the beaten eggs over the fish and sauce, stir gently until softly set, and serve warm.",
-    ],
-  },
-  {
-    id: "misua-with-patola",
-    name: "Almondigas / Misua Soup with Patola & Ground Meat",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 25,
-    calories: 340,
-    estimatedCostPhp: 50,
-    macros: { protein_g: 19, carbs_g: 42, fat_g: 10, sodium_mg: 390 },
-    tags: ["protein", "iron", "budget", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: ["wheat"],
-    avoidFor: [],
-    benefits: ["Light, comforting broth", "Balanced carbs and lean protein"],
-    image: "/images/dishes/default-soup.jpg",
-    ingredients: [
-      "150 g ground pork or chicken",
-      "1 small bundle misua noodles",
-      "1 medium sponge gourd (patola) or chayote, peeled and sliced",
-      "3 cloves garlic, minced",
-      "1 small onion, chopped",
-      "4 cups water or low-sodium broth",
-      "1 tbsp cooking oil",
-      "1 tbsp fish sauce (patis) or salt to taste",
-    ],
-    instructions: [
-      "Heat oil in a pot over medium heat and sauté garlic and onion for 2 minutes.",
-      "Add the ground meat and cook for 4 minutes until browned.",
-      "Pour in water or broth and bring to a boil, then add sliced patola and simmer for 3 minutes.",
-      "Season with fish sauce or salt, drop in the misua noodles, and simmer for 1 to 2 minutes until noodles soften. Serve immediately.",
-    ],
-  },
-  {
-    id: "ginisang-sayote",
-    name: "Ginisang Sayote",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 25,
-    calories: 310,
-    estimatedCostPhp: 50,
-    macros: { protein_g: 17, carbs_g: 18, fat_g: 18, sodium_mg: 340 },
-    tags: ["iron", "protein", "budget", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: [],
-    benefits: ["Light, hydrating chayote vegetables", "Balanced with ground meat protein"],
-    image: "/images/dishes/ginisang-sayote.jpeg",
-    ingredients: [
-      "2 medium chayote (sayote), peeled, seeded, and sliced",
-      "150 g ground pork or chicken",
-      "3 cloves garlic, crushed",
-      "1 medium onion, sliced",
-      "1 medium tomato, chopped",
-      "1 tbsp cooking oil",
-      "1/2 tsp salt",
-      "1/4 tsp ground black pepper",
-      "1/2 cup water",
-    ],
-    instructions: [
-      "Heat cooking oil in a pan over medium heat and sauté garlic, onion, and tomato until the tomato softens.",
-      "Add the ground meat and cook for 5 to 6 minutes until browned.",
-      "Stir in the sliced chayote and pour in 1/2 cup water, then cover and simmer for 7 to 8 minutes until tender.",
-      "Season with salt and ground black pepper, stir to combine, and serve warm with steamed rice.",
-    ],
-  },
-  {
-    id: "ginisang-pechay",
-    name: "Ginisang Pechay",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 20,
-    calories: 280,
-    estimatedCostPhp: 45,
-    macros: { protein_g: 16, carbs_g: 12, fat_g: 17, sodium_mg: 350 },
-    tags: ["iron", "folic acid", "protein", "budget", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: [],
-    benefits: ["Rich in leafy greens and iron", "Quick everyday stir-fry meal"],
-    image: "/images/dishes/ginisang-pechay.jpg",
-    ingredients: [
-      "2 bunches pechay (bok choy), chopped",
-      "150 g ground pork or chicken",
-      "3 cloves garlic, minced",
-      "1 medium onion, chopped",
-      "1 medium tomato, diced",
-      "1 tbsp cooking oil",
-      "1/2 cup water",
-      "1 tbsp fish sauce (patis) or salt to taste",
-      "1/4 tsp ground black pepper",
-    ],
-    instructions: [
-      "Heat cooking oil in a pan over medium heat and sauté garlic, onion, and tomato for 2 to 3 minutes.",
-      "Add the ground meat and cook for 4 to 5 minutes until lightly browned.",
-      "Pour in 1/2 cup water and bring to a boil, then season with fish sauce or salt and ground black pepper.",
-      "Add the chopped pechay and cook for 2 to 3 minutes until wilted yet crisp, then serve hot.",
-    ],
-  },
-  {
-    id: "pritong-bangus",
-    name: "Pritong Bangus (Pan-Fried Milkfish)",
-    mealTypes: ["Breakfast", "Lunch", "Dinner"],
-    minutes: 20,
-    calories: 390,
-    estimatedCostPhp: 70,
-    macros: { protein_g: 28, carbs_g: 4, fat_g: 28, sodium_mg: 360 },
-    tags: ["protein", "vitamin d", "calcium", "vitamin b12", "no-shrimp", "no-peanut"],
-    allergens: ["fish"],
-    avoidFor: [],
-    benefits: ["High in protein and vitamin D", "Simple, classic Filipino staple"],
-    image: "/images/dishes/pritong-bangus.jpeg",
-    ingredients: [
-      "2 slices or 1 butterflied milkfish (bangus), cleaned",
-      "2 tbsp vinegar or calamansi juice",
-      "3 cloves garlic, crushed",
-      "1/2 tsp salt",
-      "1/4 tsp whole or ground black pepper",
-      "3 tbsp cooking oil",
-    ],
-    instructions: [
-      "Combine vinegar or calamansi juice, crushed garlic, salt, and black pepper, then rub over the bangus and marinate for 10 to 15 minutes.",
-      "Pat the fish lightly with a paper towel so oil splatters less during frying.",
-      "Heat cooking oil in a skillet over medium heat and fry the bangus for 4 to 5 minutes per side until golden brown.",
-      "Drain briefly on paper towels and serve with steamed rice or tomatoes.",
-    ],
-  },
-  {
-    id: "bistek-tagalog",
-    name: "Bistek Tagalog",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 35,
-    calories: 450,
-    estimatedCostPhp: 85,
-    macros: { protein_g: 29, carbs_g: 14, fat_g: 29, sodium_mg: 540 },
-    tags: ["protein", "iron", "vitamin b12", "no-shrimp", "no-peanut"],
-    allergens: ["soy"],
-    avoidFor: ["hypertension", "high blood"],
-    benefits: ["Rich source of heme iron and protein", "Classic savory-citrus beef dish"],
-    image: "/images/dishes/bistek-tagalog.jpeg",
-    ingredients: [
-      "300 g thinly sliced beef sirloin",
-      "3 tbsp low-sodium soy sauce",
-      "2 tbsp calamansi juice or lemon juice",
-      "1 medium onion, sliced into rings",
-      "3 cloves garlic, minced",
-      "1/2 cup water or beef broth",
-      "1/4 tsp ground black pepper",
-      "1 tbsp cooking oil",
-    ],
-    instructions: [
-      "Marinate the sliced beef in soy sauce, calamansi or lemon juice, and ground black pepper for at least 15 minutes.",
-      "Heat cooking oil in a pan over medium heat and sear the beef slices for 1 to 2 minutes per side, then set aside.",
-      "In the same pan, sauté garlic for 30 seconds, pour in the leftover marinade and water or broth, and simmer for 12 to 15 minutes until beef is tender.",
-      "Add the onion rings during the last 2 to 3 minutes until soft and translucent, then serve hot with rice.",
-    ],
-  },
-  {
-    id: "pinakbet",
-    name: "Pinakbet (Mixed Vegetables)",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 30,
-    calories: 330,
-    estimatedCostPhp: 55,
-    macros: { protein_g: 15, carbs_g: 32, fat_g: 16, sodium_mg: 360 },
-    tags: ["iron", "folic acid", "fiber", "budget", "no-shrimp", "no-peanut"],
-    allergens: [],
-    avoidFor: [],
-    benefits: ["Packed with mixed vegetables and fiber", "Provides iron and plant nutrients"],
-    image: "/images/dishes/pinakbet.jpg",
-    ingredients: [
-      "1 cup kalabasa (squash), cubed",
-      "1 cup sitaw (string beans), cut into 2-inch lengths",
-      "6 pieces okra",
-      "1 small eggplant, sliced",
-      "1/2 bitter gourd (ampalaya), sliced",
-      "100 g pork slices (optional)",
-      "1 medium tomato, chopped",
-      "1 small onion, chopped",
-      "3 cloves garlic, crushed",
-      "1/2 cup water",
-      "1 tbsp cooking oil",
-      "1 tbsp fish sauce (patis) or salt to taste",
-    ],
-    instructions: [
-      "Heat cooking oil in a pot over medium heat and sauté garlic, onion, and tomato for 2 to 3 minutes.",
-      "Add the pork slices (if using) and cook for 3 minutes, then pour in 1/2 cup water and season with fish sauce or salt.",
-      "Add kalabasa first and cover for 5 minutes until partially tender, then layer sitaw, okra, eggplant, and ampalaya on top.",
-      "Cover and simmer gently for 5 to 6 minutes until all vegetables are cooked through, then serve.",
-    ],
-  },
-  {
-    id: "lumpiang-toge",
-    name: "Lumpiang Toge (Mung Bean Sprout Roll)",
-    mealTypes: ["Lunch", "Dinner"],
-    minutes: 25,
-    calories: 310,
-    estimatedCostPhp: 45,
-    macros: { protein_g: 11, carbs_g: 36, fat_g: 13, sodium_mg: 340 },
-    tags: ["iron", "folic acid", "fiber", "budget", "no-shrimp", "no-peanut"],
-    allergens: ["wheat"],
-    avoidFor: [],
-    benefits: ["Budget-friendly vegetable filling", "Crisp texture with mung bean sprouts and carrots"],
-    image: "/images/dishes/lumpiang-toge.jpg",
-    ingredients: [
-      "2 cups mung bean sprouts (toge), rinsed and drained",
-      "1 medium carrot, julienned or grated",
-      "3 cloves garlic, minced",
-      "1 small onion, chopped",
-      "1 tbsp fish sauce (patis) or salt to taste",
-      "1/4 tsp ground black pepper",
-      "1 tbsp cooking oil (for filling) plus oil for frying",
-      "8 to 10 lumpia wrappers",
-    ],
-    instructions: [
-      "Heat 1 tbsp oil in a pan over medium heat and sauté garlic and onion for 1 to 2 minutes.",
-      "Add togue and julienned carrots, season with fish sauce or salt and black pepper, and stir-fry for 2 minutes until slightly softened, then cool and drain excess liquid.",
-      "Spoon a small portion of filling onto each lumpia wrapper, fold the sides in, roll tightly, and seal the edge with a dab of water.",
-      "Pan-fry or deep-fry the rolls in hot oil over medium heat for 2 to 3 minutes until golden brown, then drain and serve.",
-    ],
-  },
-  {
-    id: "lugaw-with-egg",
-    name: "Lugaw with Boiled Egg",
-    mealTypes: ["Breakfast", "Dinner"],
-    minutes: 30,
-    calories: 320,
-    estimatedCostPhp: 35,
-    macros: { protein_g: 12, carbs_g: 54, fat_g: 6, sodium_mg: 260 },
-    tags: ["budget", "low-fat", "no-shrimp", "no-peanut"],
-    allergens: ["egg"],
-    avoidFor: [],
-    benefits: ["Gentle, warm rice porridge", "Affordable breakfast or light dinner option"],
-    image: "/images/dishes/lugaw-with-egg.jpg",
-    ingredients: [
-      "1 cup regular white or glutinous rice, washed",
-      "4 to 5 cups water or broth",
-      "1 thumb-sized ginger, sliced (optional)",
-      "2 cloves garlic, minced",
-      "1/2 tsp salt (adjust to taste)",
-      "1 hard-boiled egg, sliced or halved",
-      "1 stalk spring onion, chopped",
-    ],
-    instructions: [
-      "Bring water or broth (and ginger, if using) to a boil in a pot over medium heat.",
-      "Stir in the washed rice and lower heat to a simmer, cooking for 20 to 25 minutes while stirring occasionally until thick.",
-      "In a small pan, briefly toast minced garlic in a teaspoon of oil until lightly golden if desired.",
-      "Season the porridge with salt, ladle into a bowl, and top with the boiled egg and spring onions.",
-    ],
-  },
-];
+// ==================== VERIFIED FILIPINO RECIPE BANK (88 RECIPES) ====================
+function buildCatalogFromRecipes(recipeList) {
+  return recipeList.map((r) => {
+    const ingText = (r.ingredients || []).join(" ").toLowerCase();
+    const nameLower = String(r.name || "").toLowerCase();
+    const cats = Array.isArray(r.categories) ? r.categories : [];
+    const mins = Number(r.minutes) || 30;
+
+    const isBreakfastDish =
+      /silog|tapa|champorado|lugaw|arroz caldo|goto|omelet|maruya|bananacue|pastillas|buko pandan|mango sago|pancake|toast|bread rolls|tikoy|carioca/.test(
+        `${nameLower} ${ingText}`
+      );
+    const mealTypes = isBreakfastDish
+      ? ["Breakfast", "Lunch"]
+      : ["Lunch", "Dinner"];
+
+    const isBudget =
+      cats.includes("Tipid Hits") ||
+      /monggo|munggo|sardinas|toge|sayote|pechay|lugaw|champorado|okoy|kangkong|talong/.test(
+        `${nameLower} ${ingText}`
+      );
+    const estimatedCostPhp = isBudget ? 45 : mins >= 60 ? 85 : 65;
+    const calories = Math.min(620, Math.max(240, 260 + mins * 2));
+
+    const hasHighProtein =
+      /chicken|manok|pork|baboy|beef|baka|fish|isda|bangus|tilapia|hipon|shrimp|egg|itlog|tofu|monggo|munggo|tuna/.test(
+        `${nameLower} ${ingText}`
+      );
+
+    const macros = {
+      protein_g: hasHighProtein ? 24 : 11,
+      carbs_g:
+        /rice|lugaw|arroz|goto|champorado|pasta|spaghetti|macaroni|bihon|palabok|sotanghon|noodles|bread|sando|tikoy|carioca|bananacue|maruya/.test(
+          `${nameLower} ${ingText}`
+        )
+          ? 46
+          : 24,
+      fat_g:
+        /lechon|kawali|fried|pritong|crispy|cream|gata|coconut|butter|mayo|chicharon|wings/.test(
+          `${nameLower} ${ingText}`
+        )
+          ? 22
+          : 12,
+      sodium_mg: cats.includes("Iwas Asin")
+        ? 240
+        : /bagoong|tuyo|daing|patis|soy sauce|corned beef|ham|bacon|hotdog|sardinas/.test(
+            `${nameLower} ${ingText}`
+          )
+        ? 580
+        : 360,
+    };
+
+    const allergens = [];
+    if (/shrimp|hipon|alamang|bagoong/.test(ingText)) allergens.push("shrimp");
+    if (/peanut|mani/.test(ingText)) allergens.push("peanut");
+    if (/\begg\b|eggs|itlog/.test(ingText)) allergens.push("egg");
+    if (/milk|gatas|cream|cheese|butter|condensed|evaporated/.test(ingText)) {
+      allergens.push("milk");
+    }
+    if (/fish|bangus|tilapia|isda|tuna|galunggong|lapu-lapu|squid|calamari|crab/.test(ingText)) {
+      allergens.push("fish");
+    }
+
+    const avoidFor = [];
+    if (
+      !cats.includes("Iwas Asin") &&
+      /bagoong|tuyo|daing|soy sauce|patis|corned beef|ham|bacon|hotdog|sardinas/.test(
+        ingText
+      )
+    ) {
+      avoidFor.push("hypertension");
+    }
+    if (
+      !cats.includes("No Sugar") &&
+      /sugar|condensed milk|ketchup|sago|buko pandan|bananacue|maruya|pastillas|tikoy|carioca|champorado/.test(
+        `${nameLower} ${ingText}`
+      )
+    ) {
+      avoidFor.push("diabetes");
+    }
+    if (/lechon|chicharon|pork belly|coconut milk|gata|cream|butter|fried/.test(ingText)) {
+      avoidFor.push("cholesterol");
+    }
+
+    const tags = [
+      "protein",
+      "iron",
+      "fiber",
+      ...(isBudget ? ["budget"] : []),
+      ...(cats.includes("Iwas Asin") ? ["low-sodium"] : []),
+      ...(cats.includes("No Sugar") ? ["diabetes-friendly"] : []),
+      ...(!allergens.includes("shrimp") ? ["no-shrimp"] : []),
+      ...(!allergens.includes("peanut") ? ["no-peanut"] : []),
+    ];
+
+    return {
+      id: r.id,
+      name: r.name,
+      mealTypes,
+      categories: cats,
+      minutes: mins,
+      calories,
+      estimatedCostPhp,
+      macros,
+      tags,
+      allergens,
+      avoidFor,
+      benefits:
+        Array.isArray(r.benefits) && r.benefits.length > 0
+          ? r.benefits
+          : ["Balanced home-cooked meal"],
+      image: r.image || `/images/dishes/${r.id}.jpg`,
+      ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+      instructions: Array.isArray(r.instructions) ? r.instructions : [],
+    };
+  });
+}
+
+const VERIFIED_DISHES = buildCatalogFromRecipes(enrichedRecipes);
 
 const CATEGORY_FALLBACK_IMAGES = [
   { keywords: ["silog", "tapa", "tocino", "longganisa"], path: "/images/dishes/default-silog.jpeg" },
@@ -927,6 +363,17 @@ function resolveDishImageUrl(rawQuery) {
   const lower = String(rawQuery || "").trim().toLowerCase();
   if (!lower) {
     return DEFAULT_DISH_IMAGE;
+  }
+
+  const exactEnriched = enrichedRecipes.find(
+    (r) =>
+      lower === r.name.toLowerCase() ||
+      lower === r.id.toLowerCase() ||
+      lower.includes(r.name.toLowerCase()) ||
+      r.name.toLowerCase().includes(lower)
+  );
+  if (exactEnriched?.image) {
+    return exactEnriched.image;
   }
 
   const exactDish = VERIFIED_DISHES.find(

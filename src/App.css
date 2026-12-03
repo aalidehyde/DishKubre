@@ -31,8 +31,11 @@
   font-family: "Tango Sans", sans-serif;
 }
 
+html,
 body {
   margin: 0;
+  padding: 0;
+  overflow-x: hidden;
   font-family: "Tango Sans", sans-serif;
   background: #eefae6;
   background: linear-gradient(
@@ -44,14 +47,15 @@ body {
 
 .app {
   min-height: 100vh;
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 30px;
   background: linear-gradient(
-  90deg,
-  rgba(238, 250, 230, 1) 0%,
-  rgba(201, 233, 255, 1) 100%
+    90deg,
+    rgba(238, 250, 230, 1) 0%,
+    rgba(201, 233, 255, 1) 100%
   );
 }
 
@@ -177,7 +181,8 @@ h1 {
   font-weight: 600;
 }
 
-.condition-tagalog {
+.condition-tagalog,
+.condition-filipino {
   margin-top: 5px;
   font-weight: normal;
 }
@@ -188,7 +193,7 @@ h1 {
   grid-column: 1 / -1;
   width: 100%;
   min-height: 85px;
-  padding: 20px 30px;
+  padding: 20px 24px;
   display: flex;
   align-items: center;
   gap: 15px;
@@ -245,12 +250,14 @@ h1 {
   font-size: 11px;
   font-style: italic;
   font-weight: 400;
+  white-space: normal;
 }
 
 /* Continue button */
 
 .continue-button {
   width: 100%;
+  min-height: 52px;
   margin-top: 25px;
   padding: 16px;
   border: none;
@@ -265,112 +272,7 @@ h1 {
 }
 
 .continue-button:hover {
-  background: #4c8ade;
-}
-
-/* Mobile */
-
-@media (max-width: 600px) {
-  .app {
-    padding: 15px;
-  }
-
-  .onboarding-card {
-    width: 100%;
-    padding: 25px;
-  }
-
-  h1 {
-    font-size: 30px;
-  }
-
-  .question {
-    font-size: 19px;
-  }
-
-  .options {
-    grid-template-columns: 1fr 1fr;
-  }
-  .ingredient-options {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.ingredient-option {
-  min-height: 105px;
-  padding: 8px;
-  gap: 8px;
-}
-
-.ingredient-image {
-  width: 75px;
-  height: 75px;
-}
-
-.ingredient-name {
-  font-size: 20px;
-}
-
-.category-header {
-  min-height: 52px;
-  font-size: 22px;
-}
-
-.sex-option {
-  min-height: 110px;
-  padding: 10px;
-  gap: 8px;
-}
-
-.sex-image {
-  width: 60px;
-  height: 60px;
-}
-
-.sex-english {
-  font-size: 20px;
-}
-
-.age-input {
-  font-size: 40px;
-}
-
-.age-label {
-  padding-right: 20px;
-  font-size: 20px;
-}
-
-.kubi-message {
-  gap: 10px;
-}
-
-.kubi-image {
-  width: 85px;
-  height: 85px;
-}
-
-.kubi-bubble {
-  padding: 15px;
-  font-size: 15px;
-  border-radius: 22px;
-}
-
-.name-question {
-  margin-top: 35px;
-}
-
-.name-subtitle {
-  font-size: 15px;
-}
-
-.name-input-container {
-  min-height: 110px;
-  margin-top: 30px;
-}
-
-.name-input {
-  font-size: 32px;
-}
-
+  background: #3a75c4;
 }
 
 /* Navigation buttons */
@@ -378,7 +280,7 @@ h1 {
 .navigation-buttons {
   display: flex;
   gap: 14px;
-  margin-top: 25px;
+  margin-top: 28px;
   width: 100%;
 }
 
@@ -389,6 +291,7 @@ h1 {
 
 .back-button {
   width: 30%;
+  min-height: 52px;
   padding: 16px;
   border: 2px solid #4c8ade;
   border-radius: 15px;
@@ -415,14 +318,15 @@ h1 {
 .category-header {
   width: 100%;
   min-height: 62px;
+  padding: 10px 18px;
   margin-bottom: 14px;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 10px;
 
   border-radius: 35px;
 
-  background: #4C8ADE;
   background: linear-gradient(
     90deg,
     rgba(76, 138, 222, 1) 0%,
@@ -434,9 +338,9 @@ h1 {
   );
 
   color: #17251f;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
 }
 
 .ingredient-options {
@@ -448,7 +352,6 @@ h1 {
 .ingredient-option {
   min-height: 105px;
   padding: 12px;
-
   min-width: 0;
   width: 100%;
 
@@ -480,17 +383,18 @@ h1 {
 }
 
 .ingredient-image {
-  width: 70px;
-  height: 70px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
   flex-shrink: 0;
 }
 
 .ingredient-name {
   color: #000000;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .ingredient-translation {
@@ -512,11 +416,12 @@ h1 {
 }
 
 .category-toggle-badge {
+  flex-shrink: 0;
   font-size: 11px;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.8);
   color: #17251f;
 }
 
@@ -524,7 +429,7 @@ h1 {
 
 .budget-input-container {
   width: 100%;
-  min-height: 140px;
+  min-height: 120px;
   margin-top: 30px;
 
   display: flex;
@@ -543,7 +448,7 @@ h1 {
   min-width: 0;
   height: 100%;
 
-  padding: 20px 20px 20px 40px;
+  padding: 20px 16px 20px 28px;
 
   border: none;
   outline: none;
@@ -552,7 +457,7 @@ h1 {
 
   color: #17251f;
   font-family: "Tango Sans", sans-serif;
-  font-size: 64px;
+  font-size: 56px;
   font-weight: 700;
 
   text-align: center;
@@ -564,11 +469,12 @@ h1 {
 }
 
 .budget-currency {
-  padding-right: 40px;
+  padding-right: 28px;
+  flex-shrink: 0;
 
   color: #718078;
   font-family: "Tango Sans", sans-serif;
-  font-size: 30px;
+  font-size: 26px;
   font-weight: 700;
 }
 
@@ -582,8 +488,8 @@ h1 {
 }
 
 .sex-option {
-  min-height: 140px;
-  padding: 15px 20px;
+  min-height: 130px;
+  padding: 15px 16px;
 
   border: 2px solid #e0e5e2;
   border-radius: 18px;
@@ -597,27 +503,9 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 10px;
 
   transition: all 0.2s ease;
-}
-
-.sex-image {
-  width: 110px;
-  height: 110px;
-  object-fit: contain;
-  flex-shrink: 0;
-
-  transform: translateX(-10px);
-}
-
-.sex-label {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-
-  transform: translateX(-5px);
 }
 
 .sex-option:hover {
@@ -631,8 +519,8 @@ h1 {
 }
 
 .sex-image {
-  width: 130px;
-  height: 130px;
+  width: 96px;
+  height: 96px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -646,7 +534,7 @@ h1 {
 
 .sex-english {
   color: #17251f;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
 }
 
@@ -680,7 +568,7 @@ h1 {
   flex: 1;
   min-width: 0;
 
-  padding: 15px 20px 15px 30px;
+  padding: 15px 16px 15px 24px;
 
   border: none;
   outline: none;
@@ -689,7 +577,7 @@ h1 {
 
   color: #17251f;
   font-family: "Tango Sans", sans-serif;
-  font-size: 48px;
+  font-size: 46px;
   font-weight: 700;
 
   text-align: center;
@@ -701,11 +589,12 @@ h1 {
 }
 
 .age-label {
-  padding-right: 30px;
+  padding-right: 24px;
+  flex-shrink: 0;
 
   color: #718078;
   font-family: "Tango Sans", sans-serif;
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 700;
 }
 
@@ -721,8 +610,8 @@ h1 {
 }
 
 .kubi-image {
-  width: 125px;
-  height: 125px;
+  width: 115px;
+  height: 115px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -731,7 +620,8 @@ h1 {
   position: relative;
 
   flex: 1;
-  padding: 20px 25px;
+  min-width: 0;
+  padding: 20px 22px;
 
   border: 2px solid #e0e5e2;
   border-radius: 30px;
@@ -739,7 +629,7 @@ h1 {
   background: white;
 
   color: #17251f;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
 
   text-align: center;
@@ -751,11 +641,11 @@ h1 {
   content: "";
 
   position: absolute;
-  left: -17px;
+  left: -14px;
   top: 50%;
 
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 22px;
 
   background: white;
 
@@ -768,14 +658,14 @@ h1 {
 /* Name question */
 
 .name-question {
-  margin-top: 45px;
+  margin-top: 40px;
 }
 
 .name-subtitle {
-  margin: 18px 0 0;
+  margin: 16px 0 0;
 
   color: #718078;
-  font-size: 18px;
+  font-size: 17px;
   text-align: center;
 }
 
@@ -783,8 +673,8 @@ h1 {
 
 .name-input-container {
   width: 100%;
-  min-height: 140px;
-  margin-top: 40px;
+  min-height: 120px;
+  margin-top: 32px;
 
   display: flex;
   align-items: center;
@@ -799,9 +689,10 @@ h1 {
 
 .name-input {
   width: 100%;
+  min-width: 0;
   height: 100%;
 
-  padding: 25px 30px;
+  padding: 22px 24px;
 
   border: none;
   outline: none;
@@ -811,7 +702,7 @@ h1 {
   color: #17251f;
 
   font-family: "Tango Sans", sans-serif;
-  font-size: 42px;
+  font-size: 38px;
   font-weight: 700;
 
   text-align: center;
@@ -824,7 +715,6 @@ h1 {
 
 /* ==================== SLIDE 7 ==================== */
 
-/* Welcome heading */
 .welcome-heading {
   margin: 0 0 6px;
   color: #17251f;
@@ -838,10 +728,8 @@ h1 {
   font-style: italic;
 }
 
-
-/* Recap subtitle */
 .recap-subtitle {
-  margin: 0 0 34px;
+  margin: 0 0 30px;
   color: #718078;
   font-family: "Tango Sans", sans-serif;
   font-size: 15px;
@@ -849,36 +737,28 @@ h1 {
   text-align: center;
 }
 
-
-/* ==================== IDENTIFICATION CARD ==================== */
-
 .identification-card {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 32px 30px 30px;
+  padding: 28px 24px;
   border: 2px solid #d9dedb;
   border-radius: 28px;
   background: white;
   box-shadow: 0 8px 20px rgba(60, 100, 90, 0.08);
 }
 
-
-/* ==================== TOP SECTION ==================== */
-
 .identification-main {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: 180px minmax(0, 1fr);
   column-gap: 20px;
   align-items: start;
 }
 
-
-/* ==================== PHOTO ==================== */
-
 .identification-photo {
-  width: 190px;
-  height: 225px;
+  width: 100%;
+  max-width: 180px;
+  height: 215px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -889,29 +769,19 @@ h1 {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: translateX(-10px);
 }
-
-
-/* ==================== RIGHT SIDE ==================== */
 
 .identification-right {
   min-width: 0;
 }
-
-
-/* ==================== BRANDING ==================== */
 
 .identification-brand {
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  transform: translateX(-5px);
 }
 
-
-/* Logo + DishKubre */
 .brand-row {
   display: flex;
   align-items: center;
@@ -920,42 +790,35 @@ h1 {
 }
 
 .dishkubre-logo {
-  width: 78px;
-  height: 78px;
+  width: 68px;
+  height: 68px;
   flex-shrink: 0;
   object-fit: contain;
 }
 
 .dishkubre-text {
-  width: 275px;
+  width: 240px;
+  max-width: calc(100% - 80px);
+  height: auto;
+  object-fit: contain;
+}
+
+.identification-card-text {
+  width: 210px;
   max-width: 100%;
   height: auto;
+  margin-top: -6px;
+  margin-left: 78px;
   object-fit: contain;
 }
-
-
-/* Identification Card text */
-.identification-card-text {
-  width: 235px;
-  height: auto;
-  margin-top:-10px;
-  margin-left: 88px;
-  object-fit: contain;
-}
-
-
-/* ==================== BLUE DIVIDER ==================== */
 
 .identification-divider {
   width: 100%;
   height: 3px;
-  margin: 14px 0 14px;
+  margin: 14px 0;
   border-radius: 10px;
   background: #4c8ade;
 }
-
-
-/* ==================== BASIC INFORMATION ==================== */
 
 .basic-info {
   display: flex;
@@ -965,11 +828,11 @@ h1 {
 
 .info-row {
   display: grid;
-  grid-template-columns: 145px 1fr;
+  grid-template-columns: 135px minmax(0, 1fr);
   align-items: baseline;
   column-gap: 12px;
   width: 100%;
-  font-size: 21px;
+  font-size: 20px;
   line-height: 1.3;
 }
 
@@ -988,27 +851,18 @@ h1 {
   font-size: 18px;
 }
 
-/* ==================== ADDITIONAL INFORMATION ==================== */
-
 .additional-info {
   width: 100%;
-  margin-top: 25px;
+  margin-top: 22px;
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
 .additional-row {
-  grid-template-columns: 270px 1fr;
-  font-size: 21px;
+  grid-template-columns: 230px minmax(0, 1fr);
+  font-size: 20px;
   align-items: start;
-}
-
-
-/* ==================== NAVIGATION ==================== */
-
-.navigation-buttons {
-  margin-top: 28px;
 }
 
 /* ==================== SLIDE TRANSITION ==================== */
@@ -1026,5 +880,233 @@ h1 {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* ==================== MOBILE ==================== */
+
+@media (max-width: 600px) {
+  .app {
+    padding: 14px;
+    align-items: flex-start;
+  }
+
+  .onboarding-card {
+    width: 100%;
+    padding: 18px 14px 40px;
+  }
+
+  h1,
+  .welcome-heading {
+    font-size: 28px;
+  }
+
+  .question {
+    font-size: 18px;
+  }
+
+  .subtitle,
+  .name-subtitle {
+    font-size: 14px;
+  }
+
+  .options {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .option {
+    min-height: 74px;
+    padding: 12px 10px;
+    font-size: 14px;
+  }
+
+  .condition-english {
+    font-size: 14px;
+  }
+
+  .other {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .other span {
+    font-size: 16px;
+  }
+
+  .other input {
+    font-size: 16px;
+  }
+
+  .category-header {
+    font-size: 16px;
+    letter-spacing: 1px;
+    min-height: 48px;
+    padding: 8px 14px;
+  }
+
+  .ingredient-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ingredient-option {
+    min-height: 92px;
+    padding: 8px;
+    gap: 6px;
+    flex-direction: column;
+  }
+
+  .ingredient-image {
+    width: 52px;
+    height: 52px;
+  }
+
+  .ingredient-name {
+    font-size: 14px;
+  }
+
+  .budget-input-container {
+    min-height: 96px;
+    border-radius: 22px;
+  }
+
+  .budget-input {
+    font-size: 38px;
+    padding: 14px 10px 14px 16px;
+  }
+
+  .budget-currency {
+    font-size: 20px;
+    padding-right: 16px;
+  }
+
+  .sex-options {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .sex-option {
+    min-height: 96px;
+    padding: 12px;
+  }
+
+  .sex-image {
+    width: 64px;
+    height: 64px;
+  }
+
+  .sex-english {
+    font-size: 20px;
+  }
+
+  .age-input-container {
+    min-height: 88px;
+    border-radius: 22px;
+  }
+
+  .age-input {
+    font-size: 36px;
+    padding: 12px 10px 12px 16px;
+  }
+
+  .age-label {
+    font-size: 17px;
+    padding-right: 16px;
+  }
+
+  .kubi-message {
+    gap: 10px;
+  }
+
+  .kubi-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  .kubi-bubble {
+    padding: 14px;
+    font-size: 15px;
+    border-radius: 20px;
+  }
+
+  .name-input-container {
+    min-height: 96px;
+    margin-top: 24px;
+    border-radius: 22px;
+  }
+
+  .name-input {
+    font-size: 28px;
+    padding: 16px;
+  }
+
+  .identification-card {
+    padding: 20px 16px;
+    border-radius: 22px;
+  }
+
+  .identification-main {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 14px;
+  }
+
+  .identification-photo {
+    width: 130px;
+    height: 150px;
+  }
+
+  .identification-brand {
+    align-items: center;
+  }
+
+  .brand-row {
+    justify-content: center;
+  }
+
+  .dishkubre-logo {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dishkubre-text {
+    width: 185px;
+    max-width: calc(100% - 62px);
+  }
+
+  .identification-card-text {
+    margin-left: 0;
+    margin-top: -2px;
+    width: 170px;
+  }
+
+  .info-row,
+  .additional-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+    font-size: 16px;
+  }
+
+  .additional-row .info-value {
+    font-size: 15px;
+  }
+
+  .navigation-buttons {
+    gap: 10px;
+  }
+
+  .back-button {
+    width: 34%;
+    padding: 14px 10px;
+    font-size: 15px;
+  }
+
+  .navigation-buttons .continue-button {
+    width: 66%;
+    padding: 14px;
+    font-size: 15px;
   }
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import "./MealPlanView.css";
 import BottomNavigation from "./BottomNavigation";
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5001").replace(/\/+$/, "");
+
 const CONDITION_OPTIONS = [
   "Diabetes",
   "High blood pressure",
@@ -58,7 +60,7 @@ function DishThumbnail({ dishName, className = "mp-meal-thumb" }) {
     setLoading(true);
 
     fetch(
-      `http://localhost:5001/api/dish-image?q=${encodeURIComponent(dishName)}`
+      `${API_BASE_URL}/api/dish-image?q=${encodeURIComponent(dishName)}`
     )
       .then((res) => res.json())
       .then((data) => {
@@ -132,7 +134,7 @@ function MealPlanView({
 
     setIsLoadingDetail(true);
     try {
-      const response = await fetch("http://localhost:5001/api/meal-details", {
+      const response = await fetch(`${API_BASE_URL}/api/meal-details`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -244,7 +246,7 @@ function MealPlanView({
 
     try {
       const response = await fetch(
-        "http://localhost:5001/api/generate-meal-plan",
+        `${API_BASE_URL}/api/generate-meal-plan`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -262,7 +264,7 @@ function MealPlanView({
     } catch (err) {
       setPlanError(
         err.message ||
-          "Could not connect to Kubi's AI server. Make sure localhost:5001 is running."
+          "Could not connect to Kubi's AI server. Please try again in a moment."
       );
     } finally {
       setIsGeneratingPlan(false);
@@ -301,7 +303,7 @@ function MealPlanView({
         (d.meals || []).map((m) => m.name)
       );
 
-      const response = await fetch("http://localhost:5001/api/replace-meal", {
+      const response = await fetch(`${API_BASE_URL}/api/replace-meal`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -443,7 +445,7 @@ function MealPlanView({
               <div className="mp-ingredients-vertical">
                 {displayIngredients.map((item, idx) => (
                   <span key={`${item}-${idx}`} className="mp-ingredient-line">
-                    • {item}
+- {item}
                   </span>
                 ))}
               </div>

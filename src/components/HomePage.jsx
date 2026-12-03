@@ -7,60 +7,41 @@ import BottomNavigation from "./BottomNavigation";
 import MealPlanView from "./MealPlanView";
 import UserPage from "./UserPage";
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5001").replace(/\/+$/, "");
 const DEFAULT_DISH_IMAGE = "/images/dishes/default-dish.jpg";
 
-const DISH_IMAGE_LOOKUP = [
-  { match: "chicken afritada", path: "/images/dishes/chicken-afritada.jpg" },
-  { match: "chicken sotanghon", path: "/images/dishes/chicken-sotanghon.jpg" },
-  { match: "chicken adobo", path: "/images/dishes/chicken-adobo.jpg" },
-  { match: "adobo", path: "/images/dishes/adobo.jpg" },
-  { match: "arroz caldo", path: "/images/dishes/arroz-caldo.jpeg" },
-  { match: "beef tapa", path: "/images/dishes/beef-tapa.jpg" },
-  { match: "bistek", path: "/images/dishes/bistek-tagalog.jpeg" },
-  { match: "champorado", path: "/images/dishes/champorado.jpeg" },
-  { match: "chop suey", path: "/images/dishes/chop-suey.jpg" },
-  { match: "chopsuey", path: "/images/dishes/chop-suey.jpg" },
-  { match: "corned beef", path: "/images/dishes/corned-beef-silog.jpg" },
-  { match: "ensaladang talong", path: "/images/dishes/ensaladang-talong.jpg" },
-  { match: "spaghetti", path: "/images/dishes/filipino-style-spaghetti.jpg" },
-  { match: "kalabasa", path: "/images/dishes/ginataang-kalabasa.jpg" },
-  { match: "ampalaya", path: "/images/dishes/ginisang-ampalaya.jpg" },
-  { match: "monggo", path: "/images/dishes/ginisang-monggo.jpg" },
-  { match: "munggo", path: "/images/dishes/ginisang-monggo.jpg" },
-  { match: "pechay", path: "/images/dishes/ginisang-pechay.jpg" },
-  { match: "sardinas", path: "/images/dishes/ginisang-sardinas.jpg" },
-  { match: "sayote", path: "/images/dishes/ginisang-sayote.jpeg" },
-  { match: "inihaw na bangus", path: "/images/dishes/inihaw-na-bangus.jpg" },
-  { match: "kaldereta", path: "/images/dishes/kaldereta.jpg" },
-  { match: "kare-kare", path: "/images/dishes/kare-kare.jpg" },
-  { match: "kare kare", path: "/images/dishes/kare-kare.jpg" },
-  { match: "lechon kawali", path: "/images/dishes/lechon-kawali.jpg" },
-  { match: "lugaw", path: "/images/dishes/lugaw-with-egg.jpeg" },
-  { match: "lumpiang shanghai", path: "/images/dishes/lumpiang-shanghai.jpg" },
-  { match: "lumpiang toge", path: "/images/dishes/lumpiang-toge.jpeg" },
-  { match: "macaroni salad", path: "/images/dishes/macaroni-salad.jpg" },
-  { match: "menudo", path: "/images/dishes/menudo.jpg" },
-  { match: "nilagang baboy", path: "/images/dishes/nilagang-baboy.jpg" },
-  { match: "paksiw", path: "/images/dishes/paksiw-na-isda.jpg" },
-  { match: "pancit bihon", path: "/images/dishes/pancit-bihon.jpg" },
-  { match: "pansit bihon", path: "/images/dishes/pancit-bihon.jpg" },
-  { match: "pinakbet", path: "/images/dishes/pinakbet.jpeg" },
-  { match: "pritong bangus", path: "/images/dishes/pritong-bangus.jpeg" },
-  { match: "pritong tilapia", path: "/images/dishes/pritong-tilapia.jpg" },
-  { match: "sinigang na baboy with gabi", path: "/images/dishes/sinigang-na-baboy-with-gabi.jpg" },
-  { match: "sinigang", path: "/images/dishes/sinigang.jpeg" },
-  { match: "sopas", path: "/images/dishes/sopas.jpg" },
-  { match: "tinolang manok", path: "/images/dishes/tinolang-manok.jpg" },
-  { match: "tortang talong", path: "/images/dishes/tortang-talong.jpg" },
-];
+function slugifyDishName(name = "") {
+  return String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
 
 function getHomeRecipeImage(recipe) {
   if (recipe?.image) return recipe.image;
   if (recipe?.imageUrl) return recipe.imageUrl;
 
-  const lowerName = String(recipe?.name || "").toLowerCase();
-  const matched = DISH_IMAGE_LOOKUP.find((entry) => lowerName.includes(entry.match));
-  return matched ? matched.path : DEFAULT_DISH_IMAGE;
+  if (recipe?.id) {
+    const matchedById = recipes.find((r) => r.id === recipe.id);
+    if (matchedById?.image) return matchedById.image;
+  }
+
+  const lowerName = String(recipe?.name || "").trim().toLowerCase();
+  if (lowerName) {
+    const matchedByName = recipes.find(
+      (r) =>
+        r.name.toLowerCase() === lowerName ||
+        r.name.toLowerCase().includes(lowerName) ||
+        lowerName.includes(r.name.toLowerCase())
+    );
+    if (matchedByName?.image) return matchedByName.image;
+
+    const slug = slugifyDishName(lowerName);
+    if (slug) return `/images/dishes/${slug}.jpg`;
+  }
+
+  return DEFAULT_DISH_IMAGE;
 }
 
 function HomePage({
@@ -127,12 +108,12 @@ function HomePage({
       missingImages.map(async (r) => {
         try {
           const res = await fetch(
-            `http://localhost:5001/api/dish-image?q=${encodeURIComponent(r.name)}`
+            `${API_BASE_URL}/api/dish-image?q=${encodeURIComponent(r.name)}`
           );
           const data = await res.json();
-          return { id: r.id, image: data?.imageUrl || DEFAULT_DISH_IMAGE };
+          return { id: r.id, image: data?.imageUrl || getHomeRecipeImage(r) };
         } catch {
-          return { id: r.id, image: DEFAULT_DISH_IMAGE };
+          return { id: r.id, image: getHomeRecipeImage(r) };
         }
       })
     ).then((resolvedList) => {
@@ -160,7 +141,7 @@ function HomePage({
     setAiError("");
 
     try {
-      const response = await fetch("http://localhost:5001/api/generate-recipe", {
+      const response = await fetch(`${API_BASE_URL}/api/generate-recipe`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -184,12 +165,12 @@ function HomePage({
       if (!resolvedImage && data.recipe.name) {
         try {
           const imgRes = await fetch(
-            `http://localhost:5001/api/dish-image?q=${encodeURIComponent(data.recipe.name)}`
+            `${API_BASE_URL}/api/dish-image?q=${encodeURIComponent(data.recipe.name)}`
           );
           const imgData = await imgRes.json();
-          resolvedImage = imgData?.imageUrl || DEFAULT_DISH_IMAGE;
+          resolvedImage = imgData?.imageUrl || getHomeRecipeImage(data.recipe);
         } catch {
-          resolvedImage = DEFAULT_DISH_IMAGE;
+          resolvedImage = getHomeRecipeImage(data.recipe);
         }
       }
 
@@ -218,7 +199,7 @@ function HomePage({
     } catch (error) {
       setAiError(
         error.message ||
-          "Could not connect to Kubi's AI server. Make sure localhost:5001 is running."
+          "Could not connect to Kubi's AI server. Please try again in a moment."
       );
     } finally {
       setIsGenerating(false);
@@ -308,7 +289,6 @@ function HomePage({
 
   return (
     <div className="home-page">
-      {/* ==================== HEADER ==================== */}
       <div className="home-header">
         <div className="user-greeting">
           <img
@@ -332,13 +312,11 @@ function HomePage({
         </button>
       </div>
 
-      {/* ==================== MAIN HEADING ==================== */}
       <div className="home-heading">
         <p>Let's plan</p>
         <h1>your next feast!</h1>
       </div>
 
-      {/* ==================== AI SEARCH ==================== */}
       <form className="ai-search-box" onSubmit={handleGenerateRecipe}>
         <div className="ai-search-placeholder" style={{ flex: 1 }}>
           <span className="ai-food-icon">🍲</span>
@@ -371,7 +349,6 @@ function HomePage({
 
       {aiError && <p className="ai-error-message">{aiError}</p>}
 
-      {/* ==================== CATEGORIES ==================== */}
       <div className="category-scroll">
         {categories.map((category) => (
           <button
@@ -386,7 +363,6 @@ function HomePage({
         ))}
       </div>
 
-      {/* ==================== RECIPE SECTION ==================== */}
       <div className="recipe-section">
         <h2>{selectedCategory} Recipes</h2>
 
